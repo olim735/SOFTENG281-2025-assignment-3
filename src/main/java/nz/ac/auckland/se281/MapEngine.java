@@ -80,6 +80,9 @@ public class MapEngine {
       MessageCli.NO_CROSSBORDER_TRAVEL.printMessage();
       return;
     }
+    List<String> route = graph.findShortestPath(start.getName(), end.getName());
+
+    MessageCli.ROUTE_INFO.printMessage(route.toString());
   }
 
   private Country getValidCountryFromUser(String prompt) {

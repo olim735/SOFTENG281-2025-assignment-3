@@ -42,7 +42,33 @@ public class MapEngine {
   }
 
   /** this method is invoked when the user run the command info-country. */
-  public void showInfoCountry() {}
+  public void showInfoCountry() {
+    String countryName;
+    while (true) {
+      System.out.println("Insert the name of the country:");
+      countryName = Utils.capitalizeFirstLetterOfEachWord(Utils.scanner.nextLine().trim());
+
+      try {
+        Country country = getCountryOrThrow(countryName);
+        List<String> neighbors = graph.getNeighbors(countryName);
+        MessageCli.COUNTRY_INFO.printMessage(
+            country.getName(),
+            country.getContinent(),
+            String.valueOf(country.getFuelCost()),
+            neighbors.toString());
+        break;
+      } catch (CountryNotFoundException e) {
+        MessageCli.INVALID_COUNTRY.printMessage(e.getMessage());
+      }
+    }
+  }
+
+  private Country getCountryOrThrow(String name) throws CountryNotFoundException {
+    if (!countriesMap.containsKey(name)) {
+      throw new CountryNotFoundException(name);
+    }
+    return countriesMap.get(name);
+  }
 
   /** this method is invoked when the user run the command route. */
   public void showRoute() {}

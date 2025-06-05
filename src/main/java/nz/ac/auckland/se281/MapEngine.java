@@ -71,5 +71,27 @@ public class MapEngine {
   }
 
   /** this method is invoked when the user run the command route. */
-  public void showRoute() {}
+  public void showRoute() {
+    Country start =
+        getValidCountryFromUser("Insert the name of the country where you start the journey:");
+    Country end = getValidCountryFromUser("Insert the name of the country of destination:");
+
+    if (start.getName().equals(end.getName())) {
+      MessageCli.NO_CROSSBORDER_TRAVEL.printMessage();
+      return;
+    }
+  }
+
+  private Country getValidCountryFromUser(String prompt) {
+    while (true) {
+      System.out.println(prompt);
+      String userInput = Utils.scanner.nextLine().trim();
+      String formattedInput = Utils.capitalizeFirstLetterOfEachWord(userInput);
+      try {
+        return getCountryOrThrow(formattedInput);
+      } catch (CountryNotFoundException e) {
+        MessageCli.INVALID_COUNTRY.printMessage(formattedInput);
+      }
+    }
+  }
 }

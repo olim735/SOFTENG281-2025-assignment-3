@@ -83,6 +83,47 @@ public class MapEngine {
     List<String> route = graph.findShortestPath(start.getName(), end.getName());
 
     MessageCli.ROUTE_INFO.printMessage(route.toString());
+    int totalFuel = 0;
+    Map<String, Integer> continentFuelMap = new LinkedHashMap<>(); // maintains order
+    Set<String> seenContinents = new HashSet<>(); // to avoid duplicate entries
+    List<String> continentSummary = new ArrayList<>();
+
+    for (int i = 1; i < route.size() - 1; i++) {
+      String countryName = route.get(i);
+      Country country = countriesMap.get(countryName);
+      String continent = country.getContinent();
+      int fuel = country.getFuelCost();
+
+      totalFuel += fuel;
+      continentFuelMap.put(continent, continentFuelMap.getOrDefault(continent, 0) + fuel);
+    }
+
+    // Now ensure all continents in route are shown (with 0 fuel if start/end only)
+    for (String countryName : route) {
+      Country country = countriesMap.get(countryName);
+      String continent = country.getContinent();
+
+      if (!seenContinents.contains(continent)) {
+        seenContinents.add(continent);
+        int fuel = continentFuelMap.getOrDefault(continent, 0);
+        continentSummary.add(continent + " (" + fuel + ")");
+      }
+    }
+
+    // Determine max-fuel continent (first in order if tie)
+    String mostFuelContinent = continentSummary.get(0);
+    int maxFuel = Integer.parseInt(mostFuelContinent.replaceAll("[^0-9]", ""));
+    for (String entry : continentSummary) {
+      int fuel = Integer.parseInt(entry.replaceAll("[^0-9]", ""));
+      if (fuel > maxFuel) {
+        maxFuel = fuel;
+        mostFuelContinent = entry;
+      }
+    }
+
+    MessageCli.FUEL_INFO.printMessage(String.valueOf(totalFuel));
+    MessageCli.CONTINENT_INFO.printMessage(continentSummary.toString());
+    MessageCli.FUEL_CONTINENT_INFO.printMessage(mostFuelContinent);
   }
 
   private Country getValidCountryFromUser(String prompt) {

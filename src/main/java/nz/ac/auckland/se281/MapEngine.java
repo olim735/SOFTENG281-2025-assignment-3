@@ -77,9 +77,9 @@ public class MapEngine {
     List<String> route = graph.findShortestPath(start.getName(), end.getName());
 
     MessageCli.ROUTE_INFO.printMessage(route.toString());
-
+    // Create new structures
     int totalFuel = 0;
-    Map<String, Integer> continentFuelMap = new LinkedHashMap<>(); // preserves first-seen order
+    Map<String, Integer> continentFuelMap = new LinkedHashMap<>();
     Set<String> seenContinents = new HashSet<>();
     List<String> continentSummary = new ArrayList<>();
 
@@ -92,7 +92,7 @@ public class MapEngine {
           c.getContinent(), continentFuelMap.getOrDefault(c.getContinent(), 0) + c.getFuelCost());
     }
 
-    // List each continent once, in route order, with its fuel usage (even if zero)
+    // List each continent once in route order with its fuel usage
     for (String name : route) {
       Country c = countriesMap.get(name);
       String continent = c.getContinent();
@@ -102,7 +102,7 @@ public class MapEngine {
       }
     }
 
-    // Determine the continent with the highest fuel use (first if tie)
+    // Find the continent with the highest fuel use
     String mostFuelContinent = continentSummary.get(0);
     int maxFuel = Integer.parseInt(mostFuelContinent.replaceAll("[^0-9]", ""));
     for (String entry : continentSummary) {

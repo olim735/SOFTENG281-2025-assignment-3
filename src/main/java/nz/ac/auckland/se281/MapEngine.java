@@ -4,12 +4,12 @@ import java.util.*;
 
 public class MapEngine {
 
+  private Map<String, Country> countriesMap = new HashMap<>();
+  private Graph graph = new Graph();
+
   public MapEngine() {
     loadMap(); // required to initialize data before any commands run
   }
-
-  private Map<String, Country> countriesMap = new HashMap<>();
-  private Graph graph = new Graph();
 
   private void loadMap() {
     List<String> countries = Utils.readCountries();
@@ -37,13 +37,18 @@ public class MapEngine {
 
   public void showInfoCountry() {
     while (true) {
+      // Prompt the user for input and format it to match the country name format
       System.out.println("Insert the name of the country:");
       String countryName = Utils.capitalizeFirstLetterOfEachWord(Utils.scanner.nextLine().trim());
 
       try {
+        // Attempt to retrieve the Country object or throw if not found
         Country country = getCountryOrThrow(countryName);
+
+        // Get the list of neighbors in correct order
         List<String> neighbors = graph.getNeighbors(countryName);
 
+        // Print country details using pre-defined message format
         MessageCli.COUNTRY_INFO.printMessage(
             country.getName(),
             country.getContinent(),
@@ -51,7 +56,10 @@ public class MapEngine {
             neighbors.toString());
         break;
 
+        // valid input, exit loop
+
       } catch (CountryNotFoundException e) {
+        // If country not found, show error and re-prompt
         MessageCli.INVALID_COUNTRY.printMessage(e.getMessage());
       }
     }
@@ -120,12 +128,16 @@ public class MapEngine {
 
   private Country getValidCountryFromUser(String prompt) {
     while (true) {
+      // Display the prompt message
       System.out.println(prompt);
+      // Read user input and format it to match country naming conventions
       String userInput = Utils.scanner.nextLine().trim();
       String formatted = Utils.capitalizeFirstLetterOfEachWord(userInput);
       try {
+        // Attempt to fetch the country
         return getCountryOrThrow(formatted);
       } catch (CountryNotFoundException e) {
+        // Show error message and re-prompt
         MessageCli.INVALID_COUNTRY.printMessage(formatted);
       }
     }
